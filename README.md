@@ -1,6 +1,9 @@
 # HireFlow — AI Candidate Screening & Interview Intelligence
 
 > **Evidence, not guesswork. Human decisions, not autonomous hiring.**
+>
+> **Live Production Demo (Vercel Services):** [https://hireflow-brown.vercel.app](https://hireflow-brown.vercel.app)  
+> **GitHub Repository:** [https://github.com/Eshant1008/hireflow](https://github.com/Eshant1008/hireflow) (production branch: `submission-v1`)
 
 HireFlow is an evidence-grounded recruitment intelligence platform that organizes candidate evidence, maps evidence against structured job requirements, groups candidates into non-scoring evidence cohorts, prepares personalized interviews, performs adaptive follow-up probing, generates versioned evaluation reports, and maintains an end-to-end Evidence Graph and Audit Trail.
 
@@ -30,7 +33,7 @@ The human recruiter always retains the final hiring decision. HireFlow never gen
 
 - **Milestone 1 (Document Intelligence & OCR) Implemented & Live:** Native-first PyMuPDF extraction, CPU-only Tesseract `5.5.0` (`eng`) OCR fallback for scanned/mixed PDFs, canonical 1-based page numbers & 0-based exclusive character offsets, OCR confidence & `needs_manual_review` flags, and Alembic revision `0002_non_llm_provenance` (verified on both SQLite and PostgreSQL 16).
 - **Gemini-Dependent Agents Still Active:** Job Intelligence, Candidate Intelligence, Requirement Mapping, Interview Planning, Adaptive Follow-Up, Interview Analysis, Report Generation synthesis, and Search Intent parsing still use Google Gemini (with deterministic fallbacks on 6 of 8). **HireFlow is not yet fully LLM-free.**
-- **Known Limitations:** Tesseract is bundled in the Docker backend image (not required on Windows for native PDF/DOCX/TXT); visual inspection of extraction badges on a live candidate record awaits Milestone 2's non-LLM resume extractor; vector/embedding search (`pgvector`) is not configured (search uses structured deterministic retrieval); single-organization scope only; no automated data-retention job yet.
+- **Known Limitations:** Tesseract is bundled in the Docker backend image (not required on Windows for native PDF/DOCX/TXT); **Vercel production upload cap is set to 4 MiB** (below Vercel's 4.5 MB request-body ceiling; local Docker retains 10 MB); `GEMINI_API_KEY` is not configured in the `$0` hackathon demo deployment, so the live demo uses the pre-seeded deterministic 3-candidate Golden Demo dataset; vector/embedding search (`pgvector`) is not configured (search uses structured deterministic retrieval); single-organization scope only; no automated data-retention job yet.
 
 ## Local Development
 

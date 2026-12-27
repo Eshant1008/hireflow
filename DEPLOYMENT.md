@@ -69,3 +69,14 @@ Expose only port `443` publicly via Nginx/Caddy/Traefik forwarding to `frontend:
   - `OCR_PAGE_TIMEOUT_SECONDS=15`, `OCR_TOTAL_TIMEOUT_SECONDS=90`, `OCR_MAX_CONCURRENCY=2`
   - `OCR_MIN_NATIVE_CHARS=40`, `OCR_MIN_IMAGE_COVERAGE=0.25`, `OCR_REVIEW_CONFIDENCE_THRESHOLD=0.70`
 - **Schema Upgrade:** Back up the database first, then run `alembic upgrade head` (applies additive `0002_non_llm_provenance` on both PostgreSQL 16 and SQLite). To roll back on a backed-up DB, run `alembic downgrade 0001_initial_schema`.
+
+## 9. Single-Project Vercel Services Deployment (`submission-v1`)
+- **Production URL:** [https://hireflow-brown.vercel.app](https://hireflow-brown.vercel.app)
+- **Project:** `eshantbhardwaj1-1526/hireflow` (`Hobby`, `$0/mo`)
+- **Configuration:** Root [`vercel.json`](vercel.json) routes `/api/(.*)` → `backend` (Docker Container Runtime, `backend/Dockerfile`, `PORT=80`, `WEB_CONCURRENCY=1`, `OCR_MAX_CONCURRENCY=1`) and `/(.*)` → `frontend` (Next.js `16.5.3`, `NEXT_PUBLIC_API_URL=/api/v1`).
+- **Managed Services:**
+  - Neon PostgreSQL (`hireflow-db`, `free_v3`, `iad1`, Alembic `0002_non_llm_provenance`, `AUTO_CREATE_TABLES_ON_STARTUP=false`)
+  - Private Vercel Blob (`hireflow-resumes`, `access="private"`, `iad1`, `STORAGE_BACKEND=vercel_blob`)
+- **Upload Limit on Vercel:** `MAX_UPLOAD_SIZE_BYTES=4194304` (4 MiB, safely below Vercel's 4.5 MB request-body ceiling). Local Docker retains `10485760` (10 MB).
+- **Promoting Changes:** Develop on `main`; cherry-pick or merge approved releases to `submission-v1`, then run `vercel deploy --prod`. Keep tag `hackathon-submission-v1` untouched as the original submission marker.
+- **Note:** Connect GitHub Login Connection in Vercel Account Settings to enable automatic push-triggered builds from `submission-v1`.

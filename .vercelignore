@@ -1,0 +1,54 @@
+# Secrets & Local Environment
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Databases & Dumps
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+pg_backups/
+
+# Local Uploads (PII)
+uploads/
+backend/uploads/
+storage/
+hireflow_uploads/
+
+# Python Environments & Caches
+.venv/
+.venv*/
+backend/.venv*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js Build Artifacts
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+
+# VCS, Backups & Temp
+.git/
+*.bak
+*.bundle
+*.log
+scratch/
+.gemini/

@@ -1,5 +1,14 @@
 # HireFlow — Changelog
 
+## Vercel Services Production Deployment (`submission-v1`, 2026-12-27)
+
+### Added
+- **Root [`vercel.json`](vercel.json)** defining single-project Vercel Services (`frontend` Next.js 16.5.3 + `backend` Docker Container Runtime with Tesseract `5.5.0`, `/api/(.*)` routed before `/(.*)`).
+- **`VercelBlobStorageAdapter`** (`backend/app/services/storage_service.py`, `vercel-blob>=0.5.0`) enforcing `access="private"`, non-guessable pathnames, traversal guards, and authorized server-side download endpoint `GET /api/v1/candidates/{candidate_id}/documents/{document_id}/download`.
+- **Neon PostgreSQL URL Normalization** (`config.py`, `database.py`, `alembic/env.py`) converting `postgres://` / `postgresql://` to `postgresql+asyncpg://` and translating `sslmode`/`channel_binding` query params cleanly into `asyncpg` `connect_args`.
+- **Added `.vercelignore`** ensuring local `.env`, DBs, uploads, venvs, and `node_modules` are never uploaded during CLI deployments.
+- **Live Cloud Deployment (`$0/mo` Hobby Plan):** Deployed **`https://hireflow-brown.vercel.app`** connected to Neon Free PostgreSQL (`hireflow-db`, `free_v3`, migrated to `0002_non_llm_provenance`) and Private Vercel Blob (`hireflow-resumes`, `private`). Verified `/api/v1/health`, `/api/v1/health/ready`, auth bootstrap/2nd-bootstrap-`403`/login/logout-revocation, disabled `/demo/seed` (`403`), private Blob anonymous GET denial (`403`), zero console errors in browser, and seeded 3-candidate deterministic Golden Demo (one-time admin bootstrap left ready for owner).
+
 ## Milestone 1 — Document Extraction, Page Spans & OCR Foundation (2026-12-27)
 
 ### Added

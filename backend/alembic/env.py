@@ -37,12 +37,15 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
+    db_url, pg_connect_args = settings.normalized_database_url
     configuration = config.get_section(config.config_ini_section) or {}
-    configuration["sqlalchemy.url"] = settings.DATABASE_URL
+    configuration["sqlalchemy.url"] = db_url
+    connect_kwargs = {"connect_args": pg_connect_args} if pg_connect_args else {}
     connectable = async_engine_from_config(
         configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        **connect_kwargs,
     )
 
     async with connectable.connect() as connection:

@@ -301,6 +301,49 @@ async def get_candidate_details(
     return resp
 
 
+@router.get("/candidates/{candidate_id}/documents/{document_id}/download")
+async def download_candidate_document(
+    candidate_id: str,
+    document_id: str,
+    _user: Principal = Depends(require_recruiter_or_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Authorized server-side download of a candidate document from private storage."""
+    doc = (
+        await db.execute(
+            select(CandidateDocument).where(
+                CandidateDocument.id == document_id,
+                CandidateDocument.candidate_id == candidate_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if not doc or not doc.file_path:
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    storage = get_storage_backend()
+    try:
+        file_bytes = await asyncio.to_thread(storage.read_bytes, doc.file_path)
+    except StorageError:
+        raise HTTPException(status_code=404, detail="Document bytes are unavailable in storage.")
+
+    safe_name = sanitize_display_filename(doc.file_name)
+    ext = (safe_name.rsplit(".", 1)[-1].lower()) if "." in safe_name else ""
+    media_types = {
+        "pdf": "application/pdf",
+        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "txt": "text/plain; charset=utf-8",
+    }
+    return Response(
+        content=file_bytes,
+        media_type=media_types.get(ext, "application/octet-stream"),
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_name}"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
+
+
 @router.delete("/candidates/{candidate_id}")
 async def delete_candidate(
     candidate_id: str,

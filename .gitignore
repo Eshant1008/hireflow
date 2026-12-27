@@ -72,6 +72,7 @@ Thumbs.db
 backups/
 scratch/
 .gemini/
+.vercel/
 .tmp-playwright-results/
 playwright-report/
 frontend/test-results/

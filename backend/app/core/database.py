@@ -5,24 +5,28 @@ from sqlalchemy.orm import DeclarativeBase
 from app.core.config import settings
 
 
-def _build_engine_kwargs() -> dict:
+def _build_engine_kwargs() -> tuple[str, dict]:
+    db_url, pg_connect_args = settings.normalized_database_url
     kwargs: dict = {
         "echo": settings.SQL_ECHO and not settings.is_production,
         "pool_pre_ping": True,
     }
-    if settings.DATABASE_URL.startswith("sqlite"):
+    if db_url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
     else:
         kwargs["pool_size"] = settings.DB_POOL_SIZE
         kwargs["max_overflow"] = settings.DB_MAX_OVERFLOW
         kwargs["pool_timeout"] = settings.DB_POOL_TIMEOUT
-    return kwargs
+        if pg_connect_args:
+            kwargs["connect_args"] = pg_connect_args
+    return db_url, kwargs
 
 
-async_engine = create_async_engine(settings.DATABASE_URL, **_build_engine_kwargs())
+_EFFECTIVE_DB_URL, _ENGINE_KWARGS = _build_engine_kwargs()
+async_engine = create_async_engine(_EFFECTIVE_DB_URL, **_ENGINE_KWARGS)
 
 # Enforce foreign key constraints on SQLite connections
-if settings.DATABASE_URL.startswith("sqlite"):
+if _EFFECTIVE_DB_URL.startswith("sqlite"):
     @event.listens_for(async_engine.sync_engine, "connect")
     def _set_sqlite_pragma(dbapi_connection, _connection_record):
         cursor = dbapi_connection.cursor()

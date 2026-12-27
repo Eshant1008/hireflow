@@ -60,3 +60,11 @@ SQLite (dev / isolated tests)  |  PostgreSQL 16 (production)
 
 ## Search Mode Disclosure
 `SearchPlan.retrieval_mode` is explicitly set to `"structured_deterministic"`. Vector/embedding search (`pgvector`) is **not** implemented in v1.0.0.
+
+## Vercel Services Cloud Architecture (`submission-v1`)
+- **Single Vercel Project (`hireflow`):** [https://hireflow-brown.vercel.app](https://hireflow-brown.vercel.app) (defined in root [`vercel.json`](vercel.json))
+  - **`frontend` service (`frontend/`):** Native Next.js 16.5.3 runtime with `NEXT_PUBLIC_API_URL=/api/v1` (same-origin).
+  - **`backend` service (`backend/`):** Vercel Container Runtime (`backend/Dockerfile`, non-root `uid=999(hireflow)`, `tesseract 5.5.0` `eng`, `PORT=80`, `WEB_CONCURRENCY=1`, `OCR_MAX_CONCURRENCY=1`).
+  - **Rewrites:** `/api/(.*)` → `backend`; `/(.*)` → `frontend`.
+- **Database:** Neon PostgreSQL (`free_v3`, `iad1`, Alembic `0002_non_llm_provenance`) via Vercel Marketplace; URL normalized automatically to `postgresql+asyncpg://` with `ssl="require"` in `config.py` / `database.py`.
+- **Storage:** Private Vercel Blob store (`hireflow-resumes`, `access="private"`, `iad1`) via `VercelBlobStorageAdapter` (`vercel-blob>=0.5.0`); authorized server-side download endpoint `GET /api/v1/candidates/{candidate_id}/documents/{document_id}/download`.

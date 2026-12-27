@@ -27,13 +27,15 @@ class Settings(BaseSettings):
     CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
     # File Storage
-    STORAGE_BACKEND: Literal["local", "s3"] = "local"
+    STORAGE_BACKEND: Literal["local", "s3", "vercel_blob"] = "local"
     UPLOAD_DIR: str = DEFAULT_UPLOAD_DIR
     MAX_UPLOAD_SIZE_BYTES: int = 10 * 1024 * 1024  # 10 MB
     ALLOWED_UPLOAD_EXTENSIONS: List[str] = [".pdf", ".docx", ".txt"]
     S3_BUCKET: str = ""
     S3_REGION: str = ""
     S3_ENDPOINT_URL: str = ""
+    VERCEL_BLOB_PREFIX: str = "resumes"
+    VERCEL_BLOB_ACCESS: Literal["private"] = "private"
 
     # Document Extraction & OCR (CPU-only Tesseract, zero LLM dependencies)
     OCR_ENABLED: bool = True
@@ -88,6 +90,38 @@ class Settings(BaseSettings):
     @property
     def effective_gemini_api_key(self) -> str:
         return (self.GEMINI_API_KEY or self.GOOGLE_API_KEY or "").strip()
+
+    @property
+    def normalized_database_url(self) -> tuple[str, dict]:
+        """
+        Normalize postgres:// / postgresql:// URLs (e.g. Neon / Vercel Marketplace)
+        to SQLAlchemy asyncpg format and translate sslmode/channel_binding into connect_args.
+        """
+        from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+        url = (self.DATABASE_URL or "").strip()
+        if url.startswith("postgres://"):
+            url = "postgresql+asyncpg://" + url[len("postgres://") :]
+        elif url.startswith("postgresql://"):
+            url = "postgresql+asyncpg://" + url[len("postgresql://") :]
+
+        connect_args: dict = {}
+        if url.startswith("postgresql+asyncpg://"):
+            parts = urlsplit(url)
+            qs = parse_qsl(parts.query, keep_blank_values=True)
+            kept = []
+            for k, v in qs:
+                kl = k.lower()
+                if kl == "sslmode":
+                    if v.lower() in {"require", "verify-full", "verify-ca", "prefer"}:
+                        connect_args["ssl"] = "require"
+                elif kl == "channel_binding":
+                    # asyncpg does not accept libpq's channel_binding keyword arg
+                    continue
+                else:
+                    kept.append((k, v))
+            url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment))
+        return url, connect_args
 
     @model_validator(mode="after")
     def validate_production_safety(self) -> "Settings":
