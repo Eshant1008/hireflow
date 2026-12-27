@@ -9,6 +9,15 @@
 *.key
 *.p12
 *.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+.netrc
+.pypirc
+*credentials*.json
+*service-account*.json
+*service_account*.json
 
 # Databases & Dumps
 *.db
