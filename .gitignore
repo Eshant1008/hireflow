@@ -1,0 +1,70 @@
+# Environment & Secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Databases & Dumps
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+pg_backups/
+
+# Uploaded Candidate Files (PII)
+uploads/
+backend/uploads/
+storage/
+hireflow_uploads/
+
+# Python Environments & Caches
+.venv/
+.venv*/
+backend/.venv*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+*.tsbuildinfo
+
+# Logs & OS Artifacts
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# Backups, Bundles & Temp / Agent Artifacts
+*.bak
+*.tmp
+*.bundle
+backups/
+scratch/
+.gemini/
+.tmp-playwright-results/
+playwright-report/
+frontend/test-results/
+frontend/playwright-report/
+frontend/next-env.d.ts
